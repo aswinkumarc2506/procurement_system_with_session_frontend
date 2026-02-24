@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Procurement System - Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background-color: #f5f6fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, var(--primary-color) 0%, #34495e 100%);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 20px;
+            color: white !important;
+        }
+        
+        .navbar-nav .nav-link {
+            color: #ecf0f1 !important;
+            margin-left: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .navbar-nav .nav-link:hover {
+            color: var(--secondary-color) !important;
+        }
+        
+        .main-content {
+            padding: 40px 20px;
+        }
+        
+        .welcome-section {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 40px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+        
+        .welcome-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+        
+        .welcome-header h2 {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin: 0;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--secondary-color), var(--primary-color));
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }
+        
+        .role-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--secondary-color), #2980b9);
+            color: white;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-right: 8px;
+            margin-top: 8px;
+        }
+        
+        .roles-section h4 {
+            color: var(--primary-color);
+            font-weight: 600;
+            margin-bottom: 15px;
+            margin-top: 20px;
+        }
+        
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+        
+        .dashboard-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .dashboard-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+        }
+        
+        .card-header {
+            padding: 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .dashboard-card.vendor .card-header {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        
+        .dashboard-card.requisition .card-header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+        
+        .dashboard-card.purchase-order .card-header {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+        
+        .dashboard-card.approval .card-header {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
+        
+        .card-icon {
+            font-size: 42px;
+            margin-bottom: 15px;
+        }
+        
+        .card-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin: 0;
+        }
+        
+        .card-description {
+            font-size: 13px;
+            opacity: 0.9;
+            margin: 8px 0 0 0;
+        }
+        
+        .card-footer {
+            padding: 20px 25px;
+            border-top: 1px solid #f0f0f0;
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+        }
+        
+        .card-footer a {
+            display: inline-flex;
+            align-items: center;
+            color: var(--secondary-color);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .card-footer a:hover {
+            gap: 8px;
+            color: var(--primary-color);
+        }
+        
+        .card-footer a .arrow {
+            margin-left: 8px;
+            transition: transform 0.3s ease;
+        }
+        
+        .card-footer a:hover .arrow {
+            transform: translateX(4px);
+        }
+        
+        .logout-btn {
+            margin-top: 30px;
+            padding: 12px 25px;
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+        
+        .logout-btn:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(231, 76, 60, 0.3);
+        }
+        
+        @media (max-width: 768px) {
+            .welcome-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .main-content {
+                padding: 20px 15px;
+            }
+            
+            .welcome-header h2 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/dashboard">
+                <i class="fas fa-layer-group"></i> Procurement System
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <div class="ms-auto">
+                    <div class="user-info">
+                        <span sec:authentication="name"></span>
+                        <a class="logout-btn" th:href="@{/logout}">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="container-fluid">
+            <!-- Welcome Section -->
+            <div class="welcome-section">
+                <div class="welcome-header">
+                    <div>
+                        <h2>Welcome, <span sec:authentication="name"></span>!</h2>
+                        <p style="color: #7f8c8d; margin-top: 8px; margin-bottom: 0;">Manage your procurement operations efficiently</p>
+                    </div>
+                </div>
+
+                <!-- Role Information -->
+                <div class="roles-section">
+                    <h4><i class="fas fa-shield-alt"></i> Your Access Level</h4>
+                    <div>
+                        <span th:each="role : ${#authentication.authorities}" 
+                              class="role-badge"
+                              th:text="${role}"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dashboard Cards Grid -->
+            <div class="dashboard-grid">
+                <!-- Vendor Management -->
+                <div sec:authorize="hasAnyRole('ADMIN','PROCUREMENT_MANAGER')">
+                    <a th:href="@{/vendor}" class="dashboard-card vendor">
+                        <div class="card-header">
+                            <div class="card-icon">
+                                <i class="fas fa-building"></i>
+                            </div>
+                            <h5 class="card-title">Vendor Management</h5>
+                            <p class="card-description">Manage vendors and suppliers</p>
+                        </div>
+                        <div class="card-footer">
+                            <a th:href="@{/vendor}">
+                                Go to Vendors <i class="fas fa-arrow-right arrow"></i>
+                            </a>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- Requisitions -->
+                <div sec:authorize="hasAnyRole('ADMIN','EMPLOYEE','PROCUREMENT_MANAGER')">
+                    <a th:href="@{/requisition}" class="dashboard-card requisition">
+                        <div class="card-header">
+                            <div class="card-icon">
+                                <i class="fas fa-list-check"></i>
+                            </div>
+                            <h5 class="card-title">Requisitions</h5>
+                            <p class="card-description">Create and manage requisitions</p>
+                        </div>
+                        <div class="card-footer">
+                            <a th:href="@{/requisition}">
+                                View Requisitions <i class="fas fa-arrow-right arrow"></i>
+                            </a>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- Purchase Orders -->
+                <div sec:authorize="hasAnyRole('ADMIN','PROCUREMENT_MANAGER')">
+                    <a th:href="@{/purchase-order}" class="dashboard-card purchase-order">
+                        <div class="card-header">
+                            <div class="card-icon">
+                                <i class="fas fa-file-invoice"></i>
+                            </div>
+                            <h5 class="card-title">Purchase Orders</h5>
+                            <p class="card-description">Manage purchase orders</p>
+                        </div>
+                        <div class="card-footer">
+                            <a th:href="@{/purchase-order}">
+                                View Orders <i class="fas fa-arrow-right arrow"></i>
+                            </a>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- Approvals -->
+                <div sec:authorize="hasAnyRole('ADMIN','PROCUREMENT_MANAGER')">
+                    <a th:href="@{/approval}" class="dashboard-card approval">
+                        <div class="card-header">
+                            <div class="card-icon">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <h5 class="card-title">Approvals</h5>
+                            <p class="card-description">Review and approve requests</p>
+                        </div>
+                        <div class="card-footer">
+                            <a th:href="@{/approval}">
+                                View Approvals <i class="fas fa-arrow-right arrow"></i>
+                            </a>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

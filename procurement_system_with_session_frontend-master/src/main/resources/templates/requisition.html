@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Requisitions - Procurement System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+        }
+        
+        body {
+            background-color: #f5f6fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, var(--primary-color) 0%, #34495e 100%);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            color: white !important;
+        }
+        
+        .page-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 20px;
+            margin-bottom: 40px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .page-header h1 {
+            font-size: 32px;
+            font-weight: 700;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .page-header p {
+            color: rgba(255, 255, 255, 0.9);
+            margin-top: 10px;
+            margin-bottom: 0;
+        }
+        
+        .main-content {
+            padding: 20px;
+        }
+        
+        .content-card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+        }
+        
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            background: var(--secondary-color);
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin-bottom: 25px;
+        }
+        
+        .back-button:hover {
+            background: #2980b9;
+            transform: translateX(-4px);
+            color: white;
+        }
+        
+        .btn-create {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-create:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.3);
+            color: white;
+        }
+        
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid var(--secondary-color);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+        
+        .stat-label {
+            color: #7f8c8d;
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+        
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #7f8c8d;
+        }
+        
+        .empty-state-icon {
+            font-size: 64px;
+            color: #bdc3c7;
+            margin-bottom: 20px;
+        }
+        
+        .breadcrumb {
+            background: transparent;
+            padding: 0;
+            margin-bottom: 20px;
+        }
+        
+        .breadcrumb-item {
+            color: var(--primary-color);
+        }
+        
+        .breadcrumb-item a {
+            color: var(--secondary-color);
+            text-decoration: none;
+        }
+        
+        .requisition-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        .requisition-table thead {
+            background-color: #f8f9fa;
+            border-bottom: 2px solid #dee2e6;
+        }
+        
+        .requisition-table th {
+            color: var(--primary-color);
+            font-weight: 600;
+            padding: 15px;
+            text-align: left;
+        }
+        
+        .requisition-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        .requisition-table tbody tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .badge {
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .badge-draft {
+            background-color: #e9ecef;
+            color: #495057;
+        }
+        
+        .badge-pending {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+        
+        .badge-approved {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        
+        .badge-rejected {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .btn-small {
+            padding: 6px 12px;
+            border-radius: 4px;
+            border: none;
+            cursor: pointer;
+            font-size: 12px;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+        
+        .btn-edit {
+            background-color: #3498db;
+            color: white;
+        }
+        
+        .btn-edit:hover {
+            background-color: #2980b9;
+        }
+        
+        .btn-delete {
+            background-color: #e74c3c;
+            color: white;
+        }
+        
+        .btn-delete:hover {
+            background-color: #c0392b;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/dashboard">
+                <i class="fas fa-layer-group"></i> Procurement System
+            </a>
+            <a href="/dashboard" class="btn btn-light btn-sm ms-auto">
+                <i class="fas fa-home"></i> Home
+            </a>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="container-fluid">
+            <h1>
+                <i class="fas fa-clipboard-list"></i> Requisitions
+            </h1>
+            <p>Create and manage requisitions for procurements</p>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="container-fluid">
+            <!-- Breadcrumb -->
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a href="/dashboard">Dashboard</a>
+                    </li>
+                    <li class="breadcrumb-item active">Requisitions</li>
+                </ol>
+            </nav>
+
+            <!-- Statistics -->
+            <div class="stats-row" th:if="${requisitions.size() > 0}">
+                <div class="stat-card">
+                    <div class="stat-label">Total Requisitions</div>
+                    <div class="stat-value" th:text="${requisitionCount}">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Pending</div>
+                    <div class="stat-value">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Approved</div>
+                    <div class="stat-value">0</div>
+                </div>
+            </div>
+
+            <!-- Content Card -->
+            <div class="content-card">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2 style="color: var(--primary-color); font-weight: 700; margin: 0;">
+                        <i class="fas fa-list"></i> Requisitions List
+                    </h2>
+                    <a href="/requisition/create" class="btn-create">
+                        <i class="fas fa-plus"></i> Create New Requisition
+                    </a>
+                </div>
+
+                <!-- Requisition Table -->
+                <table class="requisition-table" th:if="${requisitions.size() > 0}">
+                    <thead>
+                        <tr>
+                            <th>Item</th>
+                            <th>Quantity</th>
+                            <th>Estimated Amount</th>
+                            <th>Priority</th>
+                            <th>Required By</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="requisition : ${requisitions}">
+                            <td th:text="${requisition.itemName}">Item Name</td>
+                            <td th:text="${requisition.quantity}">0</td>
+                            <td th:text="'$' + ${requisition.estimatedAmount}">$0.00</td>
+                            <td>
+                                <span th:if="${requisition.priority == 'URGENT'}" class="badge" style="background-color: #e74c3c; color: white;">URGENT</span>
+                                <span th:if="${requisition.priority == 'HIGH'}" class="badge" style="background-color: #f39c12; color: white;">HIGH</span>
+                                <span th:if="${requisition.priority == 'MEDIUM'}" class="badge" style="background-color: #3498db; color: white;">MEDIUM</span>
+                                <span th:if="${requisition.priority == 'LOW'}" class="badge" style="background-color: #95a5a6; color: white;">LOW</span>
+                            </td>
+                            <td th:text="${requisition.requiredDate}">Date</td>
+                            <td>
+                                <span th:if="${requisition.status == 'DRAFT'}" class="badge badge-draft">Draft</span>
+                                <span th:if="${requisition.status == 'PENDING_APPROVAL'}" class="badge badge-pending">Pending</span>
+                                <span th:if="${requisition.status == 'APPROVED'}" class="badge badge-approved">Approved</span>
+                                <span th:if="${requisition.status == 'REJECTED'}" class="badge badge-rejected">Rejected</span>
+                            </td>
+                            <td>
+                                <div class="action-buttons">
+                                    <a th:href="'/requisition/edit/' + ${requisition.id}" class="btn-small btn-edit">
+                                        <i class="fas fa-edit"></i> Edit
+                                    </a>
+                                    <a th:href="'/requisition/delete/' + ${requisition.id}" class="btn-small btn-delete" onclick="return confirm('Are you sure?')">
+                                        <i class="fas fa-trash"></i> Delete
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <!-- Empty State -->
+                <div class="empty-state" th:if="${requisitions.size() == 0}">
+                    <div class="empty-state-icon">
+                        <i class="fas fa-inbox"></i>
+                    </div>
+                    <h4>No Requisitions Found</h4>
+                    <p>Click the "Create New Requisition" button to create your first requisition.</p>
+                </div>
+
+                <hr style="margin-top: 40px;">
+                <a href="/dashboard" class="back-button">
+                    <i class="fas fa-arrow-left"></i> Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
