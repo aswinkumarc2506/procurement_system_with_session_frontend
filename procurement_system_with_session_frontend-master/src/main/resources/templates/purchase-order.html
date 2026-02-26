@@ -343,6 +343,11 @@
                                     <a th:href="'/purchase-order/edit/' + ${po.id}" class="btn-small btn-edit">
                                         <i class="fas fa-edit"></i> Edit
                                     </a>
+                                    <form th:action="@{/approval/create-for-po/{id}(id=${po.id})}" method="POST" style="display: inline;">
+                                        <button type="submit" class="btn-small" style="background-color: #f39c12; color: white;">
+                                            <i class="fas fa-paper-plane"></i> Request
+                                        </button>
+                                    </form>
                                     <a th:href="'/purchase-order/delete/' + ${po.id}" class="btn-small btn-delete" onclick="return confirm('Are you sure?')">
                                         <i class="fas fa-trash"></i> Delete
                                     </a>

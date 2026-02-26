@@ -20,6 +20,12 @@ public class PurchaseOrder {
     @JoinColumn(name = "vendor_id")
     private Vendor vendor;
 
+    private String poDate; // YYYY-MM-DD
+    private String description;
+    private Double totalAmount;
+    private String expectedDeliveryDate; // YYYY-MM-DD
+    private String notes;
+
     private String status; // PENDING, APPROVED, REJECTED, COMPLETED
 
     private LocalDateTime createdAt;
@@ -34,9 +40,16 @@ public class PurchaseOrder {
     public PurchaseOrder() {
     }
 
-    public PurchaseOrder(String poNumber, Vendor vendor, String status, LocalDateTime createdAt, LocalDateTime updatedAt, List<PurchaseOrderItem> items, List<Approval> approvals) {
+    public PurchaseOrder(String poNumber, Vendor vendor, String poDate, String description, Double totalAmount, 
+                         String expectedDeliveryDate, String notes, String status, LocalDateTime createdAt, 
+                         LocalDateTime updatedAt, List<PurchaseOrderItem> items, List<Approval> approvals) {
         this.poNumber = poNumber;
         this.vendor = vendor;
+        this.poDate = poDate;
+        this.description = description;
+        this.totalAmount = totalAmount;
+        this.expectedDeliveryDate = expectedDeliveryDate;
+        this.notes = notes;
         this.status = status;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
@@ -107,5 +120,45 @@ public class PurchaseOrder {
 
     public void setApprovals(List<Approval> approvals) {
         this.approvals = approvals;
+    }
+
+    public String getPoDate() {
+        return poDate;
+    }
+
+    public void setPoDate(String poDate) {
+        this.poDate = poDate;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public Double getTotalAmount() {
+        return totalAmount;
+    }
+
+    public void setTotalAmount(Double totalAmount) {
+        this.totalAmount = totalAmount;
+    }
+
+    public String getExpectedDeliveryDate() {
+        return expectedDeliveryDate;
+    }
+
+    public void setExpectedDeliveryDate(String expectedDeliveryDate) {
+        this.expectedDeliveryDate = expectedDeliveryDate;
+    }
+
+    public String getNotes() {
+        return notes;
+    }
+
+    public void setNotes(String notes) {
+        this.notes = notes;
     }
 }

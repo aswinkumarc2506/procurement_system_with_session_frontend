@@ -16,6 +16,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @Controller
 public class ApprovalWebController {
@@ -24,6 +26,7 @@ public class ApprovalWebController {
     private final PurchaseOrderRepository purchaseOrderRepository;
     private final RequisitionRepository requisitionRepository;
     private final UserRepository userRepository;
+    private final Logger logger = LoggerFactory.getLogger(ApprovalWebController.class);
 
     public ApprovalWebController(ApprovalRepository approvalRepository,
                                  PurchaseOrderRepository purchaseOrderRepository,
@@ -75,16 +78,122 @@ public class ApprovalWebController {
         if ("APPROVED".equalsIgnoreCase(approval.getStatus()) || "REJECTED".equalsIgnoreCase(approval.getStatus())) {
             approval.setApprovedAt(LocalDateTime.now());
             // Update linked purchase order status if present
-            PurchaseOrder po = approval.getPurchaseOrder();
-            if (po != null) {
+            if (approval.getPurchaseOrder() != null) {
+                PurchaseOrder po = approval.getPurchaseOrder();
                 po.setStatus(approval.getStatus());
+                po.setUpdatedAt(LocalDateTime.now());
                 purchaseOrderRepository.save(po);
             }
+            // Update linked requisition status if present
+            if (approval.getRequisition() != null) {
+                Requisition req = approval.getRequisition();
+                req.setStatus(approval.getStatus());
+                req.setUpdatedAt(LocalDateTime.now());
+                requisitionRepository.save(req);
+            }
         }
+
+        logger.info("Saving Approval: id={}, status={}, poId={}, reqId={}", 
+                    approval.getId(), approval.getStatus(),
+                    approval.getPurchaseOrder() != null ? approval.getPurchaseOrder().getId() : null,
+                    approval.getRequisition() != null ? approval.getRequisition().getId() : null);
 
         approvalRepository.save(approval);
         redirectAttributes.addFlashAttribute("message", "Approval saved");
         return "redirect:/approval";
+    }
+
+    // Create approval from PO
+    @PostMapping("/approval/create-for-po/{poId}")
+    public String createForPO(@PathVariable Long poId, 
+                              @RequestParam(required = false) Long approverId,
+                              RedirectAttributes redirectAttributes) {
+        Optional<PurchaseOrder> poOpt = purchaseOrderRepository.findById(poId);
+        if (poOpt.isEmpty()) {
+            redirectAttributes.addFlashAttribute("error", "Purchase Order not found");
+            return "redirect:/approval";
+        }
+
+        Approval approval = new Approval();
+        approval.setPurchaseOrder(poOpt.get());
+        approval.setStatus("PENDING");
+        
+        if (approverId != null) {
+            Optional<User> approverOpt = userRepository.findById(approverId);
+            approverOpt.ifPresent(approval::setApprover);
+        }
+
+        approvalRepository.save(approval);
+        redirectAttributes.addFlashAttribute("message", "Approval created for Purchase Order");
+        return "redirect:/approval";
+    }
+
+    // Approve PO directly
+    @PostMapping("/approval/approve-po/{poId}")
+    public String approvePO(@PathVariable Long poId,
+                            @RequestParam(required = false) Long approverId,
+                            @RequestParam(required = false) String comments,
+                            RedirectAttributes redirectAttributes) {
+        Optional<PurchaseOrder> poOpt = purchaseOrderRepository.findById(poId);
+        if (poOpt.isEmpty()) {
+            redirectAttributes.addFlashAttribute("error", "Purchase Order not found");
+            return "redirect:/purchase-order";
+        }
+
+        Approval approval = new Approval();
+        approval.setPurchaseOrder(poOpt.get());
+        approval.setStatus("APPROVED");
+        approval.setComments(comments);
+        approval.setApprovedAt(LocalDateTime.now());
+
+        if (approverId != null) {
+            Optional<User> approverOpt = userRepository.findById(approverId);
+            approverOpt.ifPresent(approval::setApprover);
+        }
+
+        // Update PO status
+        PurchaseOrder po = poOpt.get();
+        po.setStatus("APPROVED");
+        po.setUpdatedAt(LocalDateTime.now());
+        purchaseOrderRepository.save(po);
+
+        approvalRepository.save(approval);
+        redirectAttributes.addFlashAttribute("message", "Purchase Order approved");
+        return "redirect:/purchase-order";
+    }
+
+    // Reject PO directly
+    @PostMapping("/approval/reject-po/{poId}")
+    public String rejectPO(@PathVariable Long poId,
+                           @RequestParam(required = false) Long approverId,
+                           @RequestParam(required = false) String comments,
+                           RedirectAttributes redirectAttributes) {
+        Optional<PurchaseOrder> poOpt = purchaseOrderRepository.findById(poId);
+        if (poOpt.isEmpty()) {
+            redirectAttributes.addFlashAttribute("error", "Purchase Order not found");
+            return "redirect:/purchase-order";
+        }
+
+        Approval approval = new Approval();
+        approval.setPurchaseOrder(poOpt.get());
+        approval.setStatus("REJECTED");
+        approval.setComments(comments);
+        approval.setApprovedAt(LocalDateTime.now());
+
+        if (approverId != null) {
+            Optional<User> approverOpt = userRepository.findById(approverId);
+            approverOpt.ifPresent(approval::setApprover);
+        }
+
+        // Update PO status
+        PurchaseOrder po = poOpt.get();
+        po.setStatus("REJECTED");
+        po.setUpdatedAt(LocalDateTime.now());
+        purchaseOrderRepository.save(po);
+
+        approvalRepository.save(approval);
+        redirectAttributes.addFlashAttribute("message", "Purchase Order rejected");
+        return "redirect:/purchase-order";
     }
 
     @GetMapping("/approval/delete/{id}")

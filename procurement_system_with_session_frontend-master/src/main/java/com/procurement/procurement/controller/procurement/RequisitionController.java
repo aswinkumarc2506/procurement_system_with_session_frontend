@@ -51,42 +51,15 @@ public class RequisitionController {
     }
 
     @PostMapping("/requisition/save")
-    public String save(@ModelAttribute Requisition requisition,
-                       @RequestParam(required = false) String itemName,
-                       @RequestParam(required = false) Integer quantity,
-                       @RequestParam(required = false) Double estimatedAmount,
-                       @RequestParam(required = false) String description,
-                       RedirectAttributes redirectAttributes) {
+    public String save(@ModelAttribute Requisition requisition, RedirectAttributes redirectAttributes) {
         if (requisition.getStatus() == null) {
             requisition.setStatus("DRAFT");
         }
-
-        logger.info("Saving requisition: {} | params itemName={}, quantity={}, estimatedAmount={}, description={}", requisition, itemName, quantity, estimatedAmount, description);
-
-        // Save requisition first so we have an ID for child items
+        logger.info("Saving requisition: id={}, itemName={}, quantity={}, estimatedAmount={}, priority={}, status={}", 
+                    requisition.getId(), requisition.getItemName(), requisition.getQuantity(), 
+                    requisition.getEstimatedAmount(), requisition.getPriority(), requisition.getStatus());
+        
         requisitionRepository.save(requisition);
-
-        // If simple item fields are provided in the form, create a RequisitionItem and attach
-        if (itemName != null && !itemName.isBlank()) {
-            com.procurement.procurement.entity.procurement.RequisitionItem item = new com.procurement.procurement.entity.procurement.RequisitionItem();
-            item.setItemName(itemName);
-            item.setDescription(description);
-            item.setQuantity(quantity == null ? 0 : quantity);
-            item.setUnitPrice(estimatedAmount == null ? 0.0 : estimatedAmount);
-            item.setRequisition(requisition);
-
-            if (requisition.getItems() == null) {
-                java.util.ArrayList<com.procurement.procurement.entity.procurement.RequisitionItem> list = new java.util.ArrayList<>();
-                list.add(item);
-                requisition.setItems(list);
-            } else {
-                requisition.getItems().add(item);
-            }
-
-            // Save requisition again to persist the item via cascade
-            requisitionRepository.save(requisition);
-        }
-
         redirectAttributes.addFlashAttribute("message", "Requisition saved successfully");
         return "redirect:/requisition";
     }

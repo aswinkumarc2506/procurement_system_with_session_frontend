@@ -278,7 +278,19 @@
                 <div class="col-md-4">
                     <div class="stat-card">
                         <div class="stat-label">Pending Approvals</div>
-                        <div class="stat-value">0</div>
+                        <div class="stat-value" th:text="${pendingCount}">0</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="stat-card">
+                        <div class="stat-label">Requisitions</div>
+                        <div class="stat-value" th:text="${requisitionCount}">0</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="stat-card">
+                        <div class="stat-label">Purchase Orders</div>
+                        <div class="stat-value" th:text="${purchaseOrderCount}">0</div>
                     </div>
                 </div>
             </div>
@@ -286,29 +298,78 @@
             <!-- Content Card -->
             <div class="content-card">
                 <h2 style="color: var(--primary-color); font-weight: 700; margin-bottom: 20px;">
-                    <i class="fas fa-tasks"></i> Pending Approvals
+                    <i class="fas fa-tasks"></i> Approvals List
                 </h2>
 
                 <!-- Approval Tabs -->
                 <div class="approval-tabs">
-                    <button class="approval-tab active">
-                        All <span class="alert-badge">0</span>
+                    <button class="approval-tab active" onclick="filterApprovals('all')">
+                        All <span class="alert-badge" th:text="${approvals.size()}">0</span>
                     </button>
-                    <button class="approval-tab">
-                        Requisitions <span class="alert-badge">0</span>
+                    <button class="approval-tab" onclick="filterApprovals('requisition')">
+                        Requisitions <span class="alert-badge" th:text="${requisitionCount}">0</span>
                     </button>
-                    <button class="approval-tab">
-                        Purchase Orders <span class="alert-badge">0</span>
+                    <button class="approval-tab" onclick="filterApprovals('purchaseorder')">
+                        Purchase Orders <span class="alert-badge" th:text="${purchaseOrderCount}">0</span>
                     </button>
                 </div>
 
+                <!-- Approvals List -->
+                <div th:if="${approvals.size() > 0}" id="approvalsList">
+                    <div th:each="approval : ${approvals}" class="approval-item">
+                        <div class="approval-header">
+                            <div>
+                                <div class="approval-title">
+                                    <span th:if="${approval.purchaseOrder != null}">
+                                        Purchase Order: <span th:text="${approval.purchaseOrder.poNumber}">PO-001</span>
+                                    </span>
+                                    <span th:if="${approval.requisition != null}">
+                                        Requisition: <span th:text="${approval.requisition.requisitionNumber}">REQ-001</span>
+                                    </span>
+                                </div>
+                                <div class="approval-meta">
+                                    Status: <strong th:text="${approval.status}">PENDING</strong>
+                                    <span th:if="${approval.purchaseOrder != null}">
+                                        | Amount: $<span th:text="${#numbers.formatDecimal(approval.purchaseOrder.totalAmount, 1, 2)}">0.00</span>
+                                    </span>
+                                </div>
+                            </div>
+                            <div>
+                                <span th:if="${approval.status == 'PENDING'}" class="badge bg-warning">Pending</span>
+                                <span th:if="${approval.status == 'APPROVED'}" class="badge bg-success">Approved</span>
+                                <span th:if="${approval.status == 'REJECTED'}" class="badge bg-danger">Rejected</span>
+                            </div>
+                        </div>
+
+                        <div th:if="${approval.comments != null && approval.comments != ''}" class="approval-meta" style="margin-top: 10px;">
+                            Comments: <span th:text="${approval.comments}"></span>
+                        </div>
+
+                        <div th:if="${approval.status == 'PENDING'}" class="approval-actions">
+                            <form th:action="@{/approval/approve-po/{id}(id=${approval.purchaseOrder.id})}" method="POST" style="display:inline;" th:if="${approval.purchaseOrder != null}">
+                                <button type="submit" class="btn-approve">
+                                    <i class="fas fa-check"></i> Approve
+                                </button>
+                            </form>
+                            <form th:action="@{/approval/reject-po/{id}(id=${approval.purchaseOrder.id})}" method="POST" style="display:inline;" th:if="${approval.purchaseOrder != null}">
+                                <button type="submit" class="btn-reject" onclick="return prompt('Please provide a reason for rejection:');">
+                                    <i class="fas fa-times"></i> Reject
+                                </button>
+                            </form>
+                            <a th:href="@{/approval/decision/{id}(id=${approval.id})}" class="btn-approve" style="background: #5c6bc0;">
+                                <i class="fas fa-edit"></i> Edit Decision
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Empty State -->
-                <div class="empty-state">
+                <div th:if="${approvals.size() == 0}" class="empty-state">
                     <div class="empty-state-icon">
                         <i class="fas fa-inbox"></i>
                     </div>
-                    <h4>No Pending Approvals</h4>
-                    <p>All requisitions and purchase orders have been processed.</p>
+                    <h4>No Approvals</h4>
+                    <p>Create a Purchase Order or Requisition to add approvals for review.</p>
                 </div>
 
                 <hr style="margin-top: 40px;">
@@ -320,5 +381,12 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function filterApprovals(type) {
+            // Update active tab
+            document.querySelectorAll('.approval-tab').forEach(tab => tab.classList.remove('active'));
+            event.target.closest('.approval-tab').classList.add('active');
+        }
+    </script>
 </body>
 </html>

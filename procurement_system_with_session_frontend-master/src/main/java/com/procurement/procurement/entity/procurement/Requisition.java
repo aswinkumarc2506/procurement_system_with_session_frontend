@@ -20,7 +20,16 @@ public class Requisition {
     @JoinColumn(name = "requested_by")
     private User requestedBy;
 
-    private String status; // PENDING, APPROVED, REJECTED, COMPLETED
+    // Form-bound fields (summary item info)
+    private String itemName;
+    private Integer quantity;
+    private String priority; // LOW, MEDIUM, HIGH, URGENT
+    private Double estimatedAmount;
+    private String requiredDate; // YYYY-MM-DD
+    private String department;
+    private String description;
+
+    private String status; // DRAFT, PENDING_APPROVAL, APPROVED, REJECTED
 
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
@@ -34,9 +43,18 @@ public class Requisition {
     public Requisition() {
     }
 
-    public Requisition(String requisitionNumber, User requestedBy, String status, LocalDateTime createdAt, LocalDateTime updatedAt, List<RequisitionItem> items, List<Approval> approvals) {
+    public Requisition(String requisitionNumber, User requestedBy, String itemName, Integer quantity, String priority, 
+                       Double estimatedAmount, String requiredDate, String department, String description, 
+                       String status, LocalDateTime createdAt, LocalDateTime updatedAt, List<RequisitionItem> items, List<Approval> approvals) {
         this.requisitionNumber = requisitionNumber;
         this.requestedBy = requestedBy;
+        this.itemName = itemName;
+        this.quantity = quantity;
+        this.priority = priority;
+        this.estimatedAmount = estimatedAmount;
+        this.requiredDate = requiredDate;
+        this.department = department;
+        this.description = description;
         this.status = status;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
@@ -107,5 +125,62 @@ public class Requisition {
 
     public void setApprovals(List<Approval> approvals) {
         this.approvals = approvals;
+    }
+
+    // Additional getters and setters
+    public String getItemName() {
+        return itemName;
+    }
+
+    public void setItemName(String itemName) {
+        this.itemName = itemName;
+    }
+
+    public Integer getQuantity() {
+        return quantity;
+    }
+
+    public void setQuantity(Integer quantity) {
+        this.quantity = quantity;
+    }
+
+    public String getPriority() {
+        return priority;
+    }
+
+    public void setPriority(String priority) {
+        this.priority = priority;
+    }
+
+    public Double getEstimatedAmount() {
+        return estimatedAmount;
+    }
+
+    public void setEstimatedAmount(Double estimatedAmount) {
+        this.estimatedAmount = estimatedAmount;
+    }
+
+    public String getRequiredDate() {
+        return requiredDate;
+    }
+
+    public void setRequiredDate(String requiredDate) {
+        this.requiredDate = requiredDate;
+    }
+
+    public String getDepartment() {
+        return department;
+    }
+
+    public void setDepartment(String department) {
+        this.department = department;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
     }
 }

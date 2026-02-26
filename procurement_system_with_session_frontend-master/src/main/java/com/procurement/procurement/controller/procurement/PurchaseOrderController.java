@@ -66,11 +66,24 @@ public class PurchaseOrderController {
         if (purchaseOrder.getStatus() == null) {
             purchaseOrder.setStatus("PENDING");
         }
+        
         // If vendor was bound by id (vendor.id), resolve the actual Vendor entity
         if (purchaseOrder.getVendor() != null && purchaseOrder.getVendor().getId() != null) {
             vendorRepository.findById(purchaseOrder.getVendor().getId()).ifPresent(purchaseOrder::setVendor);
         }
-        logger.info("Saving PurchaseOrder: {}", purchaseOrder);
+        
+        // Set timestamps
+        if (purchaseOrder.getId() == null) {
+            purchaseOrder.setCreatedAt(java.time.LocalDateTime.now());
+        }
+        purchaseOrder.setUpdatedAt(java.time.LocalDateTime.now());
+        
+        logger.info("Saving PurchaseOrder: poNumber={}, vendorId={}, totalAmount={}, status={}", 
+                    purchaseOrder.getPoNumber(), 
+                    purchaseOrder.getVendor() != null ? purchaseOrder.getVendor().getId() : null,
+                    purchaseOrder.getTotalAmount(), 
+                    purchaseOrder.getStatus());
+        
         purchaseOrderRepository.save(purchaseOrder);
         redirectAttributes.addFlashAttribute("message", "Purchase Order saved successfully");
         return "redirect:/purchase-order";
